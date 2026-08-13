@@ -9,25 +9,12 @@ using Telegram.Bot.Types.Enums;
 
 namespace PostMergerBot;
 
-public class InputListener : IDisposable
+public class InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : IDisposable
 {
     private readonly List<Input> _inputs = new();
     private readonly object _lock = new();
-    private readonly Config _config;
-    private readonly MessageSender _sender;
-    private readonly ITelegramBotClient _client;
-    private readonly ILogger<InputListener> _logger;
-    private readonly Timer _timer;
+    private readonly Timer _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
     private long _lastUserId;
-
-    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
-    {
-        _config = config;
-        _sender = sender;
-        _client = client;
-        _logger = logger;
-        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
-    }
 
     public void AddInput(Input input)
     {
@@ -81,25 +68,25 @@ public class InputListener : IDisposable
                 }
 
                 // Send media group
-                await _client.SendMediaGroupAsync(
-                    chatId: _config.ChannelId,
+                await client.SendMediaGroupAsync(
+                    chatId: config.ChannelId,
                     media: mediaGroup);
             }
             else if (!string.IsNullOrEmpty(combinedText))
             {
                 // Send text message
-                await _sender.Send(_config.ChannelId, combinedText);
+                await sender.Send(config.ChannelId, combinedText);
             }
 
             // Send silent confirmation to original sender
-            await _client.SendTextMessageAsync(
+            await client.SendTextMessageAsync(
                 chatId: lastUserId,
                 text: "sent",
                 disableNotification: true);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error processing inputs");
+            logger.LogError(ex, "Error processing inputs");
         }
     }
 
