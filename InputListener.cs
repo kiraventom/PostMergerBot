@@ -13,7 +13,7 @@ public class InputListener : IDisposable
     private readonly List<Input> _inputs = new();
     private readonly object _lock = new();
     private readonly Timer _timer;
-    private long _lastUserId;
+    private long _batchUserId;
 
     public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
     {
@@ -29,9 +29,19 @@ public class InputListener : IDisposable
     {
         lock (_lock)
         {
+            if (_inputs.Count > 0 && input.UserId != _batchUserId)
+            {
+                logger.LogInformation("Discarded input from user {UserId} (batch user: {BatchUserId})", 
+                    input.UserId, _batchUserId);
+                return;
+            }
+
+            if (_inputs.Count == 0)
+            {
+                _batchUserId = input.UserId;
+            }
+
             _inputs.Add(input);
-            _lastUserId = input.UserId;
-            // Reset timer (5s delay)
             _timer.Change(5000, Timeout.Infinite);
         }
     }
@@ -39,12 +49,12 @@ public class InputListener : IDisposable
     private async void TimerCallback(object state)
     {
         List<Input> inputsToSend;
-        long lastUserId;
+        long batchUserId;
         lock (_lock)
         {
             if (_inputs.Count == 0) return;
             inputsToSend = new List<Input>(_inputs);
-            lastUserId = _lastUserId;
+            batchUserId = _batchUserId;
             _inputs.Clear();
         }
 
@@ -76,6 +86,11 @@ public class InputListener : IDisposable
                             { 
                                 Caption = mediaInputs.IndexOf(input) == 0 ? combinedText : null 
                             };
+                        case MediaType.Video:
+                            return new InputMediaVideo(new InputFileId(input.MediaFileId)) 
+                            { 
+                                Caption = mediaInputs.IndexOf(input) == 0 ? combinedText : null 
+                            };
                         default:
                             throw new ArgumentOutOfRangeException();
                     }
@@ -94,7 +109,7 @@ public class InputListener : IDisposable
 
             // Send silent confirmation to original sender
             await client.SendMessage(
-                chatId: lastUserId,
+                chatId: batchUserId,
                 text: "sent",
                 disableNotification: true);
         }

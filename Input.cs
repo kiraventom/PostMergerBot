@@ -4,7 +4,8 @@ public enum MediaType
 {
     None,
     Photo,
-    Document
+    Document,
+    Video
 }
 
 public record Input(

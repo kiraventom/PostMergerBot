@@ -20,6 +20,8 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, Config config, InputLi
             return;
         }
 
+        bool isForwarded = message.ForwardOrigin != null;
+
         Input input;
         if (message.Photo != null && message.Photo.Length > 0)
         {
@@ -29,7 +31,7 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, Config config, InputLi
                 MediaFileId: message.Photo.Last().FileId
             )
             {
-                Caption = message.Caption ?? string.Empty
+                Caption = isForwarded ? string.Empty : (message.Caption ?? string.Empty)
             };
         }
         else if (message.Document != null)
@@ -40,14 +42,25 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, Config config, InputLi
                 MediaFileId: message.Document.FileId
             )
             {
-                Caption = message.Caption ?? string.Empty
+                Caption = isForwarded ? string.Empty : (message.Caption ?? string.Empty)
+            };
+        }
+        else if (message.Video != null)
+        {
+            input = new Input(
+                UserId: message.From.Id,
+                MediaType: MediaType.Video,
+                MediaFileId: message.Video.FileId
+            )
+            {
+                Caption = isForwarded ? string.Empty : (message.Caption ?? string.Empty)
             };
         }
         else
         {
             input = new Input(
                 UserId: message.From.Id,
-                Text: message.Text ?? string.Empty
+                Text: isForwarded ? string.Empty : (message.Text ?? string.Empty)
             );
         }
 
