@@ -31,6 +31,7 @@ public static class Program
                 .AddSingleton<Config>(BuildConfig)
                 .AddSingleton<ITelegramBotClient, TelegramBotClient>(ConfigureBotClient)
                 .AddSingleton<MessageSender>()
+                .AddSingleton<InputListener>()
                 .AddSingleton<UpdateHandler>();
 
             builder.Services.AddHostedService<AppService>();
