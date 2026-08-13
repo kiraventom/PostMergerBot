@@ -1,9 +1,10 @@
 using Microsoft.Extensions.Logging;
+using System.Linq;
 using Telegram.Bot.Types;
 
 namespace PostMergerBot;
 
-public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, MessageSender sender)
+public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, MessageSender sender, InputListener listener)
 {
     public async Task HandleUpdate(Update update)
     {
@@ -19,6 +20,25 @@ public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, Messag
             return;
         }
 
+        var input = new Input();
+        if (message.Photo != null && message.Photo.Length > 0)
+        {
+            input.MediaType = "photo";
+            input.MediaFileId = message.Photo.Last().FileId;
+            input.Caption = message.Caption;
+        }
+        else if (message.Document != null)
+        {
+            input.MediaType = "document";
+            input.MediaFileId = message.Document.FileId;
+            input.Caption = message.Caption;
+        }
+        else
+        {
+            input.Text = message.Text;
+        }
+
+        listener.AddInput(input);
     }
 }
 
