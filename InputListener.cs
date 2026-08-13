@@ -10,17 +10,25 @@ using Telegram.Bot.Types.Enums;
 
 namespace PostMergerBot;
 
-public class InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : IDisposable
+public class InputListener : IDisposable
 {
-    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : this()
-{
+    private readonly Config config;
+    private readonly MessageSender sender;
+    private readonly ITelegramBotClient client;
+    private readonly ILogger<InputListener> logger;
     private readonly List<Input> _inputs = new();
-    {
-        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
-    }
     private readonly object _lock = new();
     private readonly Timer _timer;
     private long _lastUserId;
+
+    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
+    {
+        this.config = config;
+        this.sender = sender;
+        this.client = client;
+        this.logger = logger;
+        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    }
 
 
     public void AddInput(Input input)
