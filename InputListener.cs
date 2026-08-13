@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
-using Telegram.Bot.Extensions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -88,7 +87,7 @@ public class InputListener : IDisposable
                 }).ToList();
 
                 // Send media group
-                await client.SendMediaGroupAsync(
+                await client.SendMediaGroup(
                     chatId: config.ChannelId,
                     media: mediaGroup);
             }
@@ -99,7 +98,7 @@ public class InputListener : IDisposable
             }
 
             // Send silent confirmation to original sender
-            await client.SendTextMessageAsync(
+            await client.SendMessage(
                 chatId: lastUserId,
                 text: "sent",
                 disableNotification: true);

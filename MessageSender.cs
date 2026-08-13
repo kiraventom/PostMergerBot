@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
-using Telegram.Bot.Extensions;
 
 namespace PostMergerBot;
 
@@ -15,7 +14,7 @@ public class MessageSender(ILogger<MessageSender> logger, ITelegramBotClient cli
             return;
         }
         
-        await client.SendTextMessageAsync(
+        await client.SendMessage(
             chatId: chatId,
             text: text);
     }
