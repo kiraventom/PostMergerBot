@@ -23,19 +23,19 @@ public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, Messag
         var input = new Input();
         if (message.Photo != null && message.Photo.Length > 0)
         {
-            input.MediaType = "photo";
+            input.MediaType = MediaType.Photo;
             input.MediaFileId = message.Photo.Last().FileId;
-            input.Caption = message.Caption;
+            input.Caption = message.Caption ?? string.Empty;
         }
         else if (message.Document != null)
         {
-            input.MediaType = "document";
+            input.MediaType = MediaType.Document;
             input.MediaFileId = message.Document.FileId;
-            input.Caption = message.Caption;
+            input.Caption = message.Caption ?? string.Empty;
         }
         else
         {
-            input.Text = message.Text;
+            input.Text = message.Text ?? string.Empty;
         }
 
         listener.AddInput(input);

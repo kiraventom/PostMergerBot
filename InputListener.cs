@@ -1,13 +1,15 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace PostMergerBot;
 
 public class InputListener
 {
-    public List<Input> Inputs { get; } = new List<Input>();
+    private readonly List<Input> _inputs = new List<Input>();
+    public IReadOnlyCollection<Input> Inputs => new ReadOnlyCollection<Input>(_inputs);
 
     public void AddInput(Input input)
     {
-        Inputs.Add(input);
+        _inputs.Add(input);
     }
 }
