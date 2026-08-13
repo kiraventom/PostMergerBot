@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
-using Telegram.Bot;
 using Telegram.Bot.Extensions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -15,13 +14,9 @@ public class InputListener(Config config, MessageSender sender, ITelegramBotClie
 {
     private readonly List<Input> _inputs = new();
     private readonly object _lock = new();
-    private readonly Timer _timer;
+    private readonly Timer _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
     private long _lastUserId;
 
-    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
-    {
-        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
-    }
 
     public void AddInput(Input input)
     {
