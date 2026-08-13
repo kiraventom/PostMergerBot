@@ -12,9 +12,14 @@ namespace PostMergerBot;
 
 public class InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : IDisposable
 {
+    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : this()
+{
     private readonly List<Input> _inputs = new();
+    {
+        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    }
     private readonly object _lock = new();
-    private readonly Timer _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    private readonly Timer _timer;
     private long _lastUserId;
 
 
