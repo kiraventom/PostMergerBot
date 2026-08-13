@@ -8,6 +8,7 @@ public enum MediaType
 }
 
 public record Input(
+    long UserId,
     string Text = "", 
     string Caption = "", 
     MediaType MediaType = MediaType.None, 
