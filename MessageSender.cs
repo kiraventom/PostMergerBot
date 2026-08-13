@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Extensions;
+using Telegram.Bot.Types;
 
 namespace PostMergerBot;
 

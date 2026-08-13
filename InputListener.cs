@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Extensions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
@@ -11,9 +12,14 @@ namespace PostMergerBot;
 
 public class InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger) : IDisposable
 {
+    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
+    {
+        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    }
+{
     private readonly List<Input> _inputs = new();
     private readonly object _lock = new();
-    private readonly Timer _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    private readonly Timer _timer;
     private long _lastUserId;
 
     public void AddInput(Input input)
@@ -54,7 +60,7 @@ public class InputListener(Config config, MessageSender sender, ITelegramBotClie
             if (mediaInputs.Count > 0)
             {
                 // Create media group
-                var mediaGroup = mediaInputs.Select(input => {
+                var mediaGroup = mediaInputs.Select<Input, IAlbumInputMedia>(input => {
                     switch (input.MediaType)
                     {
                         case MediaType.Photo:
