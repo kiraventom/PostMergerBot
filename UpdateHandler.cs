@@ -4,7 +4,7 @@ using Telegram.Bot.Types;
 
 namespace PostMergerBot;
 
-public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, MessageSender sender, InputListener listener)
+public class UpdateHandler(ILogger<UpdateHandler> logger, Config config, InputListener listener)
 {
     public async Task HandleUpdate(Update update)
     {
@@ -20,22 +20,35 @@ public class UpdateHandler(ILogger<UpdateHandler> logger,  Config config, Messag
             return;
         }
 
-        var input = new Input();
+        Input input;
         if (message.Photo != null && message.Photo.Length > 0)
         {
-            input.MediaType = MediaType.Photo;
-            input.MediaFileId = message.Photo.Last().FileId;
-            input.Caption = message.Caption ?? string.Empty;
+            input = new Input(
+                UserId: message.From.Id,
+                MediaType: MediaType.Photo,
+                MediaFileId: message.Photo.Last().FileId
+            )
+            {
+                Caption = message.Caption ?? string.Empty
+            };
         }
         else if (message.Document != null)
         {
-            input.MediaType = MediaType.Document;
-            input.MediaFileId = message.Document.FileId;
-            input.Caption = message.Caption ?? string.Empty;
+            input = new Input(
+                UserId: message.From.Id,
+                MediaType: MediaType.Document,
+                MediaFileId: message.Document.FileId
+            )
+            {
+                Caption = message.Caption ?? string.Empty
+            };
         }
         else
         {
-            input.Text = message.Text ?? string.Empty;
+            input = new Input(
+                UserId: message.From.Id,
+                Text: message.Text ?? string.Empty
+            );
         }
 
         listener.AddInput(input);

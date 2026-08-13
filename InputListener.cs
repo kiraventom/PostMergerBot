@@ -13,7 +13,12 @@ public class InputListener(Config config, MessageSender sender, ITelegramBotClie
 {
     private readonly List<Input> _inputs = new();
     private readonly object _lock = new();
-    private readonly Timer _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    private readonly Timer _timer;
+
+    public InputListener(Config config, MessageSender sender, ITelegramBotClient client, ILogger<InputListener> logger)
+    {
+        _timer = new Timer(TimerCallback, null, Timeout.Infinite, Timeout.Infinite);
+    }
     private long _lastUserId;
 
     public void AddInput(Input input)
@@ -27,7 +32,7 @@ public class InputListener(Config config, MessageSender sender, ITelegramBotClie
         }
     }
 
-    private async void TimerCallback(object? state)
+    private async void TimerCallback(object state)
     {
         List<Input> inputsToSend;
         long lastUserId;
@@ -54,18 +59,23 @@ public class InputListener(Config config, MessageSender sender, ITelegramBotClie
             if (mediaInputs.Count > 0)
             {
                 // Create media group
-                var mediaGroup = mediaInputs.Select(input => input.MediaType switch
-                {
-                    MediaType.Photo => new InputMediaPhoto(new InputMedia(input.MediaFileId)),
-                    MediaType.Document => new InputMediaDocument(new InputMedia(input.MediaFileId)),
-                    _ => throw new ArgumentOutOfRangeException()
-                }).ToList<IAlbumInputMedia>();
-
-                // Set caption on first media item
-                if (!string.IsNullOrEmpty(combinedText))
-                {
-                    mediaGroup[0].Caption = combinedText;
-                }
+                var mediaGroup = mediaInputs.Select(input => {
+                    switch (input.MediaType)
+                    {
+                        case MediaType.Photo:
+                            return new InputMediaPhoto(new InputFileId(input.MediaFileId)) 
+                            { 
+                                Caption = mediaInputs.IndexOf(input) == 0 ? combinedText : null 
+                            };
+                        case MediaType.Document:
+                            return new InputMediaDocument(new InputFileId(input.MediaFileId)) 
+                            { 
+                                Caption = mediaInputs.IndexOf(input) == 0 ? combinedText : null 
+                            };
+                        default:
+                            throw new ArgumentOutOfRangeException();
+                    }
+                }).ToList();
 
                 // Send media group
                 await client.SendMediaGroupAsync(
