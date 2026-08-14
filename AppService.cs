@@ -7,7 +7,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace PostMergerBot;
 
-public class AppService(ILogger<AppService> logger, ITelegramBotClient client) : BackgroundService
+public class AppService(ILogger<AppService> logger, ITelegramBotClient client, UpdateHandler updateHandler) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -24,6 +24,7 @@ public class AppService(ILogger<AppService> logger, ITelegramBotClient client) :
 
     private async Task OnUpdate(ITelegramBotClient client, Update update, CancellationToken token)
     {
+        await updateHandler.HandleUpdate(update);
     }
 
     private Task OnError(ITelegramBotClient client, Exception exception, HandleErrorSource source, CancellationToken token)
