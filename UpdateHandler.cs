@@ -20,6 +20,13 @@ public class UpdateHandler(ILogger<UpdateHandler> logger, Config config, InputLi
             return;
         }
 
+        // Ignore /start command
+        if (message.Text == "/start" || message.Text == $"/start@{config.Username}")
+        {
+            logger.LogInformation("Ignoring /start command from user {id}", message.From.Id);
+            return;
+        }
+
         bool isForwarded = message.ForwardOrigin != null;
 
         Input input;
