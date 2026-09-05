@@ -1,0 +1,8 @@
+services:
+  post-merger-bot:
+    build: .
+    container_name: post-merger-bot
+    restart: unless-stopped 
+    volumes:
+      - $CONFIG_DIR:/app/config
+      - $DATA_DIR:/app/data
